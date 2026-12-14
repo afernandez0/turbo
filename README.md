@@ -10,6 +10,51 @@ The original location of this project is https://github.com/magiblot/turbo.
 
 ![Turbo](https://user-images.githubusercontent.com/20713561/89552632-b7053380-d80c-11ea-92e0-a8c30f80cd49.png)
 
+## Features
+
+Scintilla has [lots of features](https://www.scintilla.org/ScintillaDoc.html), of which Turbo only offers a few. Making more of them available is just a matter of time, so contributions are welcome.
+
+Below is a TO-DO list of features I would like to implement in Turbo:
+
+- [x] Several files open at the same time.
+- [x] Line numbers.
+- [x] Word wrap.
+- [x] Suspend to shell.
+- [x] Unicode in documents (in particular, UTF-8).
+- [x] Double-width characters.
+- [x] Opening binary files without freaking out.
+- [x] List of open documents in MRU order.
+- [x] Tree view of open documents.
+- [x] Tree view sorted alphabetically.
+- [x] Case-insensitive search.
+- [x] Find as you type.
+- [x] Replace.
+- [x] Go to line.
+- [x] List of recently opened files.
+- [x] Remove trailing whitespaces on save.
+- [x] Ensure newline at end of file.
+- [ ] Detect open files modified on disk.
+- [ ] Persistent configuration.
+- [ ] Keybinding customization.
+- [ ] Color scheme customization.
+- [x] Syntax highlighting for some languages (C/C++, Rust, Python, JavaScript, Make, Bash, Ruby, JSON, YAML, HTML, INI, Go, PHP).
+- [ ] Syntax highlighting for the rest of [languages supported by Scintilla](https://github.com/ScintillaOrg/lexilla/blob/master/include/SciLexer.h).
+- [x] Comment toggling.
+- [x] Brace match highlighting.
+- [x] Language server diagnostics.
+- [x] Language server navigation (definitions, references, symbols).
+- [x] Language server hover and signature help.
+- [x] Language server completion.
+- [x] Language server rename, code actions and formatting.
+- [ ] VIM input mode.
+- [ ] Localization.
+- [x] Integration with the system clipboard.
+- [x] Unicode in dialog text boxes (this depends on Turbo Vision).
+- [x] True Color support (this depends on Turbo Vision).
+- [x] Integrated terminal window
+- [x] Search for files, using fzf
+- [x] Messages window for displaying compilation errors
+
 ## Downloads
 
 * Unix systems: you'll have to build Turbo yourself. You may follow the build instructions in the next section.
@@ -139,7 +184,7 @@ Support for these key combinations may vary among terminal applications, but any
 
 See the Turbo Vision [documentation](https://github.com/magiblot/tvision#clipboard).
 
-### Language servers (Unix only)
+### Language servers (Unix only FreeBSD/MacOS/Linux)
 
 Turbo provides code completion, diagnostics (errors and warnings), documentation, signatures, code navigation, refactoring and formatting with a [language server](https://microsoft.github.io/language-server-protocol/), if one is installed for the file's language:
 
@@ -299,54 +344,12 @@ The language identifiers turbo can send to a server are: c, cpp, objective-c, ob
 
 Only the Python server starts with turbo. The others start when the first file of their language is opened. That can't be changed from settings.json.
 
-
 Setting the `TURBO_LSP_LOG` environment variable to a file path makes Turbo copy the language server log into that file.
 
-## Features
-
-Scintilla has [lots of features](https://www.scintilla.org/ScintillaDoc.html), of which Turbo only offers a few. Making more of them available is just a matter of time, so contributions are welcome.
-
-Below is a TO-DO list of features I would like to implement in Turbo:
-
-- [x] Several files open at the same time.
-- [x] Line numbers.
-- [x] Word wrap.
-- [x] Suspend to shell.
-- [x] Unicode in documents (in particular, UTF-8).
-- [x] Double-width characters.
-- [x] Opening binary files without freaking out.
-- [x] List of open documents in MRU order.
-- [x] Tree view of open documents.
-- [x] Tree view sorted alphabetically.
-- [x] Case-insensitive search.
-- [x] Find as you type.
-- [x] Replace.
-- [x] Go to line.
-- [ ] List of recently opened files.
-- [x] Remove trailing whitespaces on save.
-- [x] Ensure newline at end of file.
-- [ ] Detect open files modified on disk.
-- [ ] Persistent configuration.
-- [ ] Keybinding customization.
-- [ ] Color scheme customization.
-- [x] Syntax highlighting for some languages (C/C++, Rust, Python, JavaScript, Make, Bash, Ruby, JSON, YAML, HTML, INI, Go, PHP).
-- [ ] Syntax highlighting for the rest of [languages supported by Scintilla](https://github.com/ScintillaOrg/lexilla/blob/master/include/SciLexer.h).
-- [x] Comment toggling.
-- [x] Brace match highlighting.
-- [x] Language server diagnostics.
-- [x] Language server navigation (definitions, references, symbols).
-- [x] Language server hover and signature help.
-- [x] Language server completion.
-- [x] Language server rename, code actions and formatting.
-- [ ] VIM input mode.
-- [ ] Localization.
-- [x] Integration with the system clipboard.
-- [x] Unicode in dialog text boxes (this depends on Turbo Vision).
-- [x] True Color support (this depends on Turbo Vision).
 
 ### COMPILING
 
-The Run menu is in the main menu bar between Code and Windows, with Compile (Alt-F9), a separator, Next Error (Alt-F8) and Previous Error (Alt-F7). All 69 unit tests pass, including 5 new ones for reading compiler output, and I tested it in the real app with a small project whose make produced one error and one warning.
+The Run menu is in the main menu bar between Code and Windows, with Compile (Alt-F9), a separator, Next Error (Alt-F8) and Previous Error (Alt-F7). 
 
 - Compile: it first saves modified files, then runs the command set in settings.json, or make if none is set:
 `"run": { "compileCommand": "make" }`
@@ -361,14 +364,10 @@ Things you might not expect:
 - Your current settings.json has no "run" section. That's fine, since it falls back to make; new files that turbo creates include it.
 - Help: the F1 help screen and the README describe the new keys.
 
-To run the unit tests I had to build googletest from source, since it isn't installed here. It's in your temp folder (/var/folders/07/p4y423353bdgm51dwchr0ff80000gn/T/gtest), not installed system-wide, and the test build is next to it. I also made one small change outside the Run menu code: the process helper the language servers use can now report a program's exit status.
-
-Nothing is committed yet. When you ask, I'll make it one commit, leaving out your README notes as usual.
-
 
 ### PROJECTS
 
-Projects are working: a directory with a .project.json is a project, and its "run" settings override settings.json's, item by item. I tested it in the real app with a separate config folder, and all 69 unit tests still pass.
+Projects are working: a directory with a .project.json is a project, and its "run" settings override settings.json's, item by item. 
 
 What .project.json looks like:
 ```sh
@@ -395,7 +394,7 @@ While a project is open:
 
 #### Search files in a Project
 
-Fuzzy file search is working: Project > Go to File... (Ctrl-P) lets you open any file of the project by typing some of its letters. It's greyed out, and Ctrl-P does nothing, when no project is open. All 73 unit tests pass, including 4 new ones for the matching, and I tested it in the real app.
+Fuzzy file search is working: Project > Go to File... (Ctrl-P) lets you open any file of the project by typing some of its letters. It's greyed out, and Ctrl-P does nothing, when no project is open. 
 
 The new Project menu sits between Code and Run, and holds the project items moved from File:
 
@@ -417,96 +416,3 @@ Things you might not expect:
 - Submodules aren't searched. In turbo's own repository, that means nothing under deps/tvision or the other submodules.
 - The list is rebuilt each time you press Ctrl-P, so new files show up straight away. It stops at 200,000 files, in case a project is something huge like a home directory.
 - The README describes the Project menu and Go to File, and the F1 help lists Ctrl-P. The "OTHER NOTES" section you added still says File > New Project and so on; I left it alone since it's yours.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-## OTHER NOTES
-
-Your changes are 25 commits on the themes-and-lsp branch, on top of upstream master. That's all you need to move: the submodule versions (Turbo Vision, tvterm, json) are all published upstream, and your two Turbo Vision patches are committed in deps/patches. The simplest way is a git bundle, a single file holding the branch and its full history.
-
-On this computer
-
-```sh
-cd ~/xXXX/turbo
-git bundle create ~/turbo-themes-and-lsp.bundle themes-and-lsp
-git bundle verify ~/turbo-themes-and-lsp.bundle
-```
-Copy the file to the other computer 
-
-On the other computer
-```sh
-git clone -b themes-and-lsp ~/turbo-themes-and-lsp.bundle turbo
-cd turbo
-git remote set-url origin https://github.com/magiblot/turbo.git   # Point origin back to upstream, not the bundle file.
-git submodule update --init --recursive                           # tvision, json, tvterm (and libvterm inside it).
-cmake . -DCMAKE_BUILD_TYPE=Release && make -j8
-cmake applies the Turbo Vision patches when it configures.
-```
-
-Alternatives
-
-- Patch files, if the other computer already has a turbo clone at upstream master:
-```sh
-git format-patch origin/master..themes-and-lsp -o ~/turbo-patches            # Here: 25 .patch files.
-git checkout -b themes-and-lsp origin/master && git am ~/turbo-patches/*.patch   # There.
-```
-- A remote repository: push the branch to a repository on GitHub Enterprise and clone it from there. Don't push to the current origin. 
-
-What the commits don't include
-
-- Your notes at the top of README.md: they're deliberately uncommitted, so copy that block by hand if you want it.
-- Your configuration in ~/.config/turbo:
-  - settings.json, with your theme and pylsp path. Copy it over and fix the pylsp path for that computer.
-  - recents.json and last.json, which are specific to this computer and don't need to move.
-- pylsp itself: install it on the other computer, or set its path in settings.json.
-
-### Bundle created
-
-On the other computer, after copying the file:
-```sh
-git clone -b themes-and-lsp ~/turbo-themes-and-lsp.bundle turbo
-cd turbo
-git remote set-url origin https://github.com/magiblot/turbo.git
-git submodule update --init --recursive
-cmake . -DCMAKE_BUILD_TYPE=Release && make -j8
-```
-
-The bundle doesn't include your uncommitted README notes or ~/.config/turbo/settings.json, so copy those separately if you want them there.
-
-
-What I tested:
-- start-up detection from a subfolder, and -p
-- the project command versus the global one, and a plain folder using the global one
-- New Project, Open Recent Project and Close Project
-- recents.json keeping the recent files when the projects were added
-
-Turbo itself had no bugs, but my test terminal emulator decoded the screen output wrongly and showed a bogus window title. I fixed the emulator and noted the problem in my memory so it doesn't mislead later tests.
-
-The README has a new "Projects" section and the -p option. Nothing is committed yet.
-
-Ideas for later, if you want them:
-- a Project > Edit Settings item that opens .project.json
-- remembering each project's open files
-- project-specific language-server settings, through the lsp section in .project.json
-
-In the app I checked:
-- the Project menu
-- the full list before typing, and the ranked, highlighted results for edw
-- Down and Enter opening the second result
-- a recently opened file coming first the next time
-- a project that isn't a git repository
-- Ctrl-P doing nothing without a project
