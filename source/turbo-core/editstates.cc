@@ -261,7 +261,6 @@ static bool removeLineComments(TScintilla &, const Language &);
 static bool noLinesBeginWithoutLineComment(TScintilla &, const Language &, Sci::Line, Sci::Line);
 static void removeLineCommentFromLine(TScintilla &, const Language &, Sci::Line);
 static void insertComment(TScintilla &, const Language &);
-static bool thereIsTextBeforeOrAfterSelection(TScintilla &);
 static void insertBlockComment(TScintilla &, const Language &);
 static void restoreSelection(TScintilla &, Sci::Position, Sci::Position, Sci::Position, size_t, size_t);
 static void insertLineComments(TScintilla &, const Language &);
@@ -414,33 +413,13 @@ static void removeLineCommentFromLine(TScintilla &scintilla, const Language &lan
 static void insertComment(TScintilla &scintilla, const Language &language)
 // Pre: language supports at least one kind of comment.
 {
-    if ( !language.hasLineComments()
-         || (language.hasBlockComments() && thereIsTextBeforeOrAfterSelection(scintilla)) )
-        insertBlockComment(scintilla, language);
-    else
+    // All the lines touched by the selection are commented, even if it
+    // starts or ends in the middle of a line. Block comments are only used
+    // when the language has no line comments.
+    if (language.hasLineComments())
         insertLineComments(scintilla, language);
-}
-
-static bool thereIsTextBeforeOrAfterSelection(TScintilla &scintilla)
-{
-    Sci::Position selStart = call(scintilla, SCI_GETSELECTIONSTART, 0U, 0U);
-    Sci::Position selEnd = getSelectionEndSkippingEmptyLastLine(scintilla, selStart);
-    if (selStart < selEnd)
-    {
-        Sci::Line firstLine = call(scintilla, SCI_LINEFROMPOSITION, selStart, 0U);
-        Sci::Position firstLineStart = call(scintilla, SCI_POSITIONFROMLINE, firstLine, 0U);
-        TStringView textBefore = getRangePointer(scintilla, firstLineStart, selStart);
-        for (char c : textBefore)
-            if (!Scintilla::IsSpaceOrTab(c))
-                return true;
-        Sci::Line lastLine = call(scintilla, SCI_LINEFROMPOSITION, selEnd, 0U);
-        Sci::Position lastLineEnd = call(scintilla, SCI_GETLINEENDPOSITION, lastLine, 0U);
-        TStringView textAfter = getRangePointer(scintilla, selEnd, lastLineEnd);
-        for (char c : textAfter)
-            if (!Scintilla::IsSpaceOrTab(c))
-                return true;
-    }
-    return false;
+    else
+        insertBlockComment(scintilla, language);
 }
 
 static void insertBlockComment(TScintilla &scintilla, const Language &language)
@@ -487,14 +466,26 @@ static void insertLineComments(TScintilla &scintilla, const Language &language)
     Sci::Position posEnd = getSelectionEndSkippingEmptyLastLine(scintilla, posStart);
     Sci::Line firstLine = call(scintilla, SCI_LINEFROMPOSITION, posStart, 0U);
     Sci::Line lastLine = call(scintilla, SCI_LINEFROMPOSITION, posEnd, 0U);
-    Sci::Position firstLineStart = call(scintilla, SCI_POSITIONFROMLINE, firstLine, 0U);
 
     size_t indentation = minIndentationInLines(scintilla, firstLine, lastLine);
+    bool emptySelection = caret == anchor;
     call(scintilla, SCI_BEGINUNDOACTION, 0U, 0U);
-    size_t insertLength = 0;
     for (Sci::Line line = firstLine; line <= lastLine; ++line)
-        insertLength += insertLineCommentIntoLine(scintilla, language, line, indentation);
-    restoreSelection(scintilla, caret, anchor, firstLineStart + indentation, insertLength, 0);
+    {
+        // Where the comment goes in this line ('insertLineCommentIntoLine'
+        // indents empty lines first).
+        Sci::Position lineStart = call(scintilla, SCI_POSITIONFROMLINE, line, 0U);
+        Sci::Position lineEnd = call(scintilla, SCI_GETLINEENDPOSITION, line, 0U);
+        Sci::Position insertPos = lineStart == lineEnd ? lineStart : lineStart + (Sci::Position) indentation;
+        size_t length = insertLineCommentIntoLine(scintilla, language, line, indentation);
+        // The selection follows its text. A selection that begins where the
+        // comment is inserted grows to include it; an empty one (the caret)
+        // moves past it.
+        for (Sci::Position *pos : {&caret, &anchor})
+            if (*pos > insertPos || (emptySelection && *pos == insertPos))
+                *pos += (Sci::Position) length;
+    }
+    call(scintilla, SCI_SETSEL, anchor, caret);
     call(scintilla, SCI_ENDUNDOACTION, 0U, 0U);
 }
 
@@ -548,6 +539,9 @@ void applyTheming(const LexerSettings *lexer, const ColorScheme *aScheme, TScint
     setStyleColor(scintilla, STYLE_CONTROLCHAR, normalize(scheme, sCtrlChar));
     setStyleColor(scintilla, STYLE_LINENUMBER, normalize(scheme, sLineNums));
     setIndicatorColor(scintilla, idtrReplaceHighlight, scheme[sReplaceHighlight]);
+    setIndicatorColor(scintilla, idtrDiagError, scheme[sDiagError]);
+    setIndicatorColor(scintilla, idtrDiagWarning, scheme[sDiagWarning]);
+    setIndicatorColor(scintilla, idtrDiagInfo, scheme[sDiagInfo]);
     if (lexer)
     {
         call(scintilla, SCI_SETLEXER, lexer->id, 0U);
@@ -628,12 +622,18 @@ void stripTrailingSpaces(TScintilla &scintilla, const Language *language)
     }
 }
 
-static void appendNewline(TScintilla &scintilla)
+// The line break used by the document.
+static TStringView getEol(TScintilla &scintilla)
 {
     int eolType = call(scintilla, SCI_GETEOLMODE, 0U, 0U);
-    TStringView eol = (eolType == SC_EOL_CRLF) ? "\r\n" :
-                      (eolType == SC_EOL_CR)   ? "\r"   :
-                                                 "\n";
+    return (eolType == SC_EOL_CRLF) ? "\r\n" :
+           (eolType == SC_EOL_CR)   ? "\r"   :
+                                      "\n";
+}
+
+static void appendNewline(TScintilla &scintilla)
+{
+    TStringView eol = getEol(scintilla);
     call(scintilla, SCI_APPENDTEXT, eol.size(), (sptr_t) eol.data());
 }
 
@@ -728,6 +728,37 @@ void sortSelectedLines(TScintilla &scintilla)
     Sci::Position newAnchor = caretAtEnd ? firstLineStart : newEnd;
     Sci::Position newCaret  = caretAtEnd ? newEnd : firstLineStart;
     call(scintilla, SCI_SETSEL, newAnchor, newCaret);
+}
+
+/////////////////////////////////////////////////////////////////////////
+// Duplicate selected lines
+
+void duplicateSelectedLines(TScintilla &scintilla, bool down)
+{
+    Sci::Position caret = call(scintilla, SCI_GETCURRENTPOS, 0U, 0U);
+    Sci::Position anchor = call(scintilla, SCI_GETANCHOR, 0U, 0U);
+    Sci::Position selStart = call(scintilla, SCI_GETSELECTIONSTART, 0U, 0U);
+    Sci::Position selEnd = getSelectionEndSkippingEmptyLastLine(scintilla, selStart);
+    Sci::Line firstLine = call(scintilla, SCI_LINEFROMPOSITION, selStart, 0U);
+    Sci::Line lastLine = call(scintilla, SCI_LINEFROMPOSITION, selEnd, 0U);
+
+    Sci::Position blockStart = getLineStart(scintilla, firstLine);
+    TStringView block = getRangePointer(scintilla, blockStart, getLineStart(scintilla, lastLine + 1));
+    std::string copy(block.data(), block.size());
+    // The document's last line has no line break of its own.
+    if (getNewlineLength(scintilla, lastLine) == 0)
+    {
+        TStringView eol = getEol(scintilla);
+        copy.append(eol.data(), eol.size());
+    }
+
+    // The copy goes before the original lines. Then the selection is put on
+    // the upper lines (the copy) or on the lower ones (the original).
+    call(scintilla, SCI_BEGINUNDOACTION, 0U, 0U);
+    call(scintilla, SCI_INSERTTEXT, blockStart, (sptr_t) copy.c_str());
+    call(scintilla, SCI_ENDUNDOACTION, 0U, 0U);
+    Sci::Position shift = down ? (Sci::Position) copy.size() : 0;
+    call(scintilla, SCI_SETSEL, anchor + shift, caret + shift);
 }
 
 } // namespace turbo

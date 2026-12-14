@@ -48,6 +48,9 @@ enum WindowPaletteItems : uchar
 using WindowColorScheme = TColorAttr[WindowPaletteItemCount];
 
 extern const WindowColorScheme windowSchemeDefault;
+extern const WindowColorScheme windowSchemeLightPlus;
+extern const WindowColorScheme windowSchemeEmacs;
+extern const WindowColorScheme windowSchemeTurboCpp;
 
 class BasicEditorWindow : public TWindow, public EditorParent
 {

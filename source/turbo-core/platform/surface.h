@@ -11,6 +11,14 @@
 
 class TDrawSurface;
 
+namespace turbo {
+
+// Indicator fill alpha values with 'alphaStyleFlag' set carry a text style
+// in the 'alphaStyleMask' bits (see 'setIndicatorColor').
+constexpr int alphaStyleFlag = 0x80, alphaStyleMask = 0x7F;
+
+} // namespace turbo
+
 namespace Scintilla {
 
     struct TPRect : public TRect {

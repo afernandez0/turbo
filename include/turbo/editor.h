@@ -108,6 +108,7 @@ public:
     inline void lowercase();
     inline void capitalize();
     inline void sortLines();
+    inline void duplicateLines(bool down);
     inline void toggleComment();
     inline void search(TStringView text, SearchDirection direction, SearchSettings settings);
     inline void replace(TStringView text, TStringView withText, ReplaceMethod method, SearchSettings settings);
@@ -146,6 +147,11 @@ inline void Editor::capitalize()
 inline void Editor::sortLines()
 {
     turbo::sortSelectedLines(scintilla);
+}
+
+inline void Editor::duplicateLines(bool down)
+{
+    turbo::duplicateSelectedLines(scintilla, down);
 }
 
 inline void Editor::toggleComment()

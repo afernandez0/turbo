@@ -108,6 +108,7 @@ void TScintillaSurface::AlphaRectangle( PRectangle rc, int cornerSize, ColourDes
     {
         auto fg = convertColor(ColourDesired(alphaOutline)),
              bg = convertColor(fill);
+        ushort style = (alphaFill & turbo::alphaStyleFlag) ? (alphaFill & turbo::alphaStyleMask) : 0;
         auto *cells = &surface->at(r.a.y, r.a.x);
         size_t count = r.b.x - r.a.x;
         for (int y = r.a.y; y < r.b.y; ++y)
@@ -118,6 +119,8 @@ void TScintillaSurface::AlphaRectangle( PRectangle rc, int cornerSize, ColourDes
                     cells[x].attribute.setForeground(fg);
                 if (!bg.isDefault())
                     cells[x].attribute.setBackground(bg);
+                if (style)
+                    cells[x].attribute.setStyle(cells[x].attribute.getStyle() | style);
             }
             cells += surface->size.x;
         }

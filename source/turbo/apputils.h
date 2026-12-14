@@ -232,4 +232,8 @@ public:
     }
 };
 
+// '$XDG_CONFIG_HOME/turbo' or '~/.config/turbo' on Unix, '%APPDATA%\turbo'
+// on Windows. Empty if it cannot be determined. It may not exist yet.
+std::string getConfigDir() noexcept;
+
 #endif // TURBO_APP_UTIL_H

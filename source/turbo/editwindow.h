@@ -42,6 +42,9 @@ struct EditorWindowParent
     virtual void handleTitleChange(EditorWindow &w) noexcept = 0;
     virtual void removeEditor(EditorWindow &w) noexcept = 0;
     virtual const char *getFileDialogDir() noexcept = 0;
+    // Receives all the notifications of the window's editor.
+    virtual void handleEditorNotification(EditorWindow &w, const SCNotification &scn) noexcept = 0;
+    virtual void handleSaved(EditorWindow &w) noexcept = 0;
 };
 
 struct EditorWindow : public turbo::BasicEditorWindow

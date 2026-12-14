@@ -44,9 +44,29 @@ EditorWindow::EditorWindow( const TRect &bounds, TurboEditor &aEditor,
     enabledCmds += cmSelLowercase;
     enabledCmds += cmSelCapitalize;
     enabledCmds += cmSelSortLines;
+    enabledCmds += cmSelDuplicateUp;
+    enabledCmds += cmSelDuplicateDown;
     enabledCmds += cmToggleComment;
     enabledCmds += cmReplaceOne;
     enabledCmds += cmReplaceAll;
+    enabledCmds += cmNextDiagnostic;
+    enabledCmds += cmPrevDiagnostic;
+    enabledCmds += cmShowDiagnostics;
+    enabledCmds += cmLspRestart;
+    enabledCmds += cmGoToDefinition;
+    enabledCmds += cmGoToDeclaration;
+    enabledCmds += cmGoToTypeDefinition;
+    enabledCmds += cmFindReferences;
+    enabledCmds += cmGoBack;
+    enabledCmds += cmDocumentSymbols;
+    enabledCmds += cmWorkspaceSymbols;
+    enabledCmds += cmShowHover;
+    enabledCmds += cmSignatureHelp;
+    enabledCmds += cmShowCompletion;
+    enabledCmds += cmFormatDocument;
+    enabledCmds += cmRenameSymbol;
+    enabledCmds += cmCodeActions;
+    enabledCmds += cmOpenInclude;
 
     // Commands that always get disabled when unfocusing the editor.
     disabledCmds += enabledCmds;
@@ -83,10 +103,12 @@ void EditorWindow::handleEvent(TEvent &ev)
             switch (ev.message.command)
             {
                 case cmSave:
-                    editor.save(dlgs);
+                    if (editor.save(dlgs))
+                        parent.handleSaved(*this);
                     break;
                 case cmSaveAs:
-                    editor.saveAs(dlgs);
+                    if (editor.saveAs(dlgs))
+                        parent.handleSaved(*this);
                     break;
                 case cmRename:
                     editor.rename(dlgs);
@@ -120,6 +142,11 @@ void EditorWindow::handleEvent(TEvent &ev)
                     break;
                 case cmSelSortLines:
                     editor.sortLines();
+                    editor.partialRedraw();
+                    break;
+                case cmSelDuplicateUp:
+                case cmSelDuplicateDown:
+                    editor.duplicateLines(ev.message.command == cmSelDuplicateDown);
                     editor.partialRedraw();
                     break;
                 case cmToggleComment:
@@ -221,6 +248,7 @@ void EditorWindow::handleNotification(const SCNotification &scn, turbo::Editor &
 {
     using namespace turbo;
     super::handleNotification(scn, editor);
+    parent.handleEditorNotification(*this, scn);
     switch (scn.nmhdr.code)
     {
         case SCN_SAVEPOINTREACHED:

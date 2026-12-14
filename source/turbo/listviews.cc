@@ -287,6 +287,11 @@ std::string EditorListModel::getText(void *item) const noexcept
     std::string text;
     if (auto *wnd = (EditorWindow *) item)
     {
+        // The window number, as in the frame (see Alt+number).
+        if (0 < wnd->number && wnd->number < 10)
+            text.append(std::to_string(wnd->number) + "  ");
+        else
+            text.append("   ");
         text.append(wnd->title);
         if (!wnd->filePath().empty())
         {

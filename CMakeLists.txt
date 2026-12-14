@@ -111,6 +111,7 @@ target_include_directories(${TURBO}-core PRIVATE
 )
 target_link_libraries(${TURBO}-core PUBLIC
     tvision
+    $<BUILD_INTERFACE:nlohmann_json>
 )
 
 if (${CMAKE_VERSION} VERSION_GREATER_EQUAL "3.13.0")
@@ -147,6 +148,10 @@ if (TURBO_BUILD_APP)
     target_link_libraries(${TURBO} PRIVATE
         ${TURBO}-core
     )
+    if (TARGET tvterm-core)
+        target_link_libraries(${TURBO} PRIVATE tvterm-core)
+        target_compile_definitions(${TURBO} PRIVATE TURBO_HAVE_TERMINAL)
+    endif()
     install(TARGETS ${TURBO} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
     if (NOT "${TURBO_COMMIT_SHA}" STREQUAL "")
@@ -183,19 +188,17 @@ if (TURBO_BUILD_TESTS)
     add_executable(${TURBO}-test ${TEST_SRC})
     target_compile_features(${TURBO}-test PRIVATE cxx_std_17)
     turbo_set_warnings(${TURBO}-test)
-    find_library(GTEST gtest REQUIRED)
-    find_library(GTEST_MAIN gtest_main REQUIRED)
+    find_package(GTest REQUIRED)
     target_link_libraries(${TURBO}-test PRIVATE
         ${TURBO}-core
-        ${GTEST}
-        ${GTEST_MAIN}
+        GTest::gtest
+        GTest::gtest_main
     )
 
     if (NOT WIN32)
-        find_library(PTHREAD pthread REQUIRED)
-        tv_message(STATUS "Found 'pthread': ${PTHREAD}")
+        find_package(Threads REQUIRED)
         target_link_libraries(${TURBO}-test PRIVATE
-            ${PTHREAD}
+            Threads::Threads
         )
     endif()
 

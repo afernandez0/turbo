@@ -1,0 +1,35 @@
+diff --git a/source/platform/termio.cpp b/source/platform/termio.cpp
+index 9d943bc..7d9a29c 100644
+--- a/source/platform/termio.cpp
++++ b/source/platform/termio.cpp
+@@ -564,10 +564,30 @@ ParseResult TermIO::parseSGRMouse(GetChBuf &buf, TEvent &ev, InputState &state)
+ // Shift F1-4 on Konsole and F1-4 on Putty. It's easier than fixing the
+ // application or updating the terminal database.
+ 
++// Terminals implementing the kitty keyboard protocol (e.g. iTerm2) may add
++// ':'-separated sub-parameters to the legacy sequences, e.g. "\x1B[12:0;2~"
++// for Shift+F2. They carry nothing that is needed here, so they are dropped.
++static CSIData withoutSubParameters(const CSIData &csi) noexcept
++{
++    CSIData result;
++    result.terminator = csi.terminator;
++    for (uint i = 0; i < csi.length; ++i)
++        if (i == 0 || csi.getSeparator(i - 1) != ':')
++        {
++            if (result.length > 0)
++                result._separators[result.length - 1] = ';';
++            result._values[result.length++] = csi._values[i];
++        }
++    return result;
++}
++
+ ParseResult TermIO::parseCSIKey(const CSIData &csi, TEvent &ev, InputState &state) noexcept
+ // https://invisible-island.net/xterm/xterm-function-keys.html
+ // https://invisible-island.net/xterm/ctlseqs/ctlseqs.html
+ {
++    for (uint i = 0; i + 1 < csi.length; ++i)
++        if (csi.getSeparator(i) == ':')
++            return parseCSIKey(withoutSubParameters(csi), ev, state);
+     uint terminator = csi.terminator;
+     if (csi.length == 1 && terminator == '~')
+     {

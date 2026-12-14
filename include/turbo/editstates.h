@@ -129,6 +129,9 @@ void updateBraces(const ColorScheme *scheme, TScintilla &scintilla);
 void toggleComment(TScintilla &scintilla, const Language *language);
 
 void sortSelectedLines(TScintilla &scintilla);
+// Duplicates the lines in the selection (or the caret's line) and selects
+// the upper copy or, if 'down', the lower one.
+void duplicateSelectedLines(TScintilla &scintilla, bool down);
 
 void stripTrailingSpaces(TScintilla &scintilla, const Language *language);
 void ensureNewlineAtEnd(TScintilla &scintilla);

@@ -4,12 +4,21 @@
 #include "editor.h"
 #include "editwindow.h"
 
+Settings::Editor TurboEditor::defaults;
+
 void TurboEditor::onFilePathSet() noexcept
 {
     bool noLastLanguage = !language;
     super::onFilePathSet();
-    if (noLastLanguage && language)
+    if (noLastLanguage && language && defaults.lineNumbers)
         lineNumbers.setState(true);
+}
+
+void TurboEditor::applyTabs(const Settings::Editor &settings) noexcept
+{
+    turbo::call(scintilla, SCI_SETUSETABS, !settings.useSpaces, 0U);
+    turbo::call(scintilla, SCI_SETINDENT, settings.indentWidth, 0U);
+    turbo::call(scintilla, SCI_SETTABWIDTH, settings.tabWidth, 0U);
 }
 
 ushort TurboFileDialogs::confirmSaveUntitled(turbo::FileEditor &editor) noexcept

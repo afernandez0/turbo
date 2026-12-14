@@ -1018,31 +1018,51 @@ TEST(ToggleComment, ShouldInsertHtmlBlockComments)
     }
 }
 
-TEST(ToggleComment, ShouldInsertCppBlockComments)
+TEST(ToggleComment, ShouldInsertCppLineCommentsForPartialSelections)
 {
+    // Every line touched by the selection is commented, and the selection
+    // stays on the same text.
     static constexpr TestCase<std::string_view> testCases[] =
     {
         {   "void foo(int |unused^) { }\n",
 
-            "void foo(int |/*unused*/^) { }\n",
+            "// void foo(int |unused^) { }\n",
         },
         {   "void foo(int | unused ^) { }\n",
 
-            "void foo(int |/* unused */^) { }\n",
+            "// void foo(int | unused ^) { }\n",
         },
         {   "^int i = 0;\n"
             "int j = 0|;\n",
 
-            "^/*int i = 0;\n"
-            "int j = 0*/|;\n",
+            "^// int i = 0;\n"
+            "// int j = 0|;\n",
         },
         {   "i^nt i = 0;\n"
             "int j = 0;\n"
             "|\n",
 
-            "i^/*nt i = 0;\n"
-            "int j = 0;*/\n"
+            "// i^nt i = 0;\n"
+            "// int j = 0;\n"
             "|\n",
+        },
+        // Different indentations: the comments go at the smallest one.
+        {   "    if (x)\n"
+            "    {\n"
+            "        f^oo();\n"
+            "    }|\n",
+
+            "    if (x)\n"
+            "    {\n"
+            "    //     f^oo();\n"
+            "    // }|\n",
+        },
+        // A selection that begins where the comment goes grows to include it.
+        {   "    ^foo();\n"
+            "    bar(|);\n",
+
+            "    ^// foo();\n"
+            "    // bar(|);\n",
         },
     };
 
@@ -1050,6 +1070,24 @@ TEST(ToggleComment, ShouldInsertCppBlockComments)
     {
         auto &&actual = toggleComment(Language::CPP, testCase.input);
         expectMatchingResult(actual, testCase);
+    }
+}
+
+TEST(ToggleComment, ShouldRemoveLineCommentsOfPartialSelections)
+{
+    // Toggling again gives the original text back.
+    for (std::string_view input : {
+             "void foo(int |unused^) { }\n",
+             "^int i = 0;\n"
+             "int j = 0|;\n",
+             "    if (x)\n"
+             "    {\n"
+             "        f^oo();\n"
+             "    }|\n",
+         })
+    {
+        std::string commented = toggleComment(Language::CPP, input);
+        EXPECT_EQ(toggleComment(Language::CPP, commented), input) << commented;
     }
 }
 
@@ -1310,6 +1348,111 @@ TEST(SortSelectedLines, ShouldHandleLastLineOfDocument)
     for (auto &testCase : testCases)
     {
         auto &&actual = sortSelectedLines(testCase.input);
+        expectMatchingResult(actual, testCase);
+    }
+}
+
+/////////////////////////////////////////////////////////////////////////
+// Duplicate selected lines
+
+static std::string duplicateSelectedLines(std::string_view input, bool down)
+{
+    return modifyScintillaAndGetTextState(input, [&] (auto &scintilla) {
+        duplicateSelectedLines(scintilla, down);
+    });
+}
+
+TEST(DuplicateSelectedLines, ShouldDuplicateDown)
+{
+    static constexpr TestCase<std::string_view> testCases[] =
+    {
+        // The caret's line, keeping the column.
+        {   "ab|c\n"
+            "xyz\n",
+
+            "abc\n"
+            "ab|c\n"
+            "xyz\n",
+        },
+        // The last line, without a line break.
+        {   "first\n"
+            "ab|c",
+
+            "first\n"
+            "abc\n"
+            "ab|c",
+        },
+        // All the lines in the selection, which moves to the copy.
+        {   "^one\n"
+            "tw|o\n"
+            "three\n",
+
+            "one\n"
+            "two\n"
+            "^one\n"
+            "tw|o\n"
+            "three\n",
+        },
+        // A selection ending at the start of a line doesn't include it.
+        {   "^one\n"
+            "two\n"
+            "|three\n",
+
+            "one\n"
+            "two\n"
+            "^one\n"
+            "two\n"
+            "|three\n",
+        },
+        // An empty document.
+        {   "|",
+
+            "\n"
+            "|",
+        },
+    };
+
+    for (auto &testCase : testCases)
+    {
+        auto &&actual = duplicateSelectedLines(testCase.input, true);
+        expectMatchingResult(actual, testCase);
+    }
+}
+
+TEST(DuplicateSelectedLines, ShouldDuplicateUp)
+{
+    static constexpr TestCase<std::string_view> testCases[] =
+    {
+        {   "ab|c\n"
+            "xyz\n",
+
+            "ab|c\n"
+            "abc\n"
+            "xyz\n",
+        },
+        {   "first\n"
+            "ab|c",
+
+            "first\n"
+            "ab|c\n"
+            "abc",
+        },
+        // A backwards selection keeps its direction.
+        {   "|one\n"
+            "tw^o\n"
+            "three\n",
+
+            "|one\n"
+            "tw^o\n"
+            "one\n"
+            "two\n"
+            "three\n",
+        },
+    };
+
+    for (auto &testCase : testCases)
+    {
+        auto &&actual = duplicateSelectedLines(testCase.input, false);
         expectMatchingResult(actual, testCase);
     }
 }

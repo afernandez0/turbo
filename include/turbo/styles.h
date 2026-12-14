@@ -80,6 +80,9 @@ enum TextStyle : uchar
     sError,
     sBraceMatch,
     sReplaceHighlight,
+    sDiagError,
+    sDiagWarning,
+    sDiagInfo,
     TextStyleCount,
 };
 
@@ -97,6 +100,26 @@ inline TColorAttr normalize(const ColorScheme &scheme, TextStyle index)
 }
 
 extern const ColorScheme schemeDefault;
+extern const ColorScheme schemeLightPlus;
+extern const ColorScheme schemeEmacs;
+extern const ColorScheme schemeTurboCpp;
+
+// The 16 colors of the IBM PC (CGA/EGA/VGA text mode), as used by Borland's
+// Turbo C++, in their exact RGB values. 'cgaColor' converts a BIOS color
+// attribute (background in the high nibble) into a 24-bit color attribute,
+// so that it looks the same whatever the terminal's palette.
+namespace cga {
+
+constexpr uint32_t palette[16] =
+{
+    0x000000, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xAA5500, 0xAAAAAA,
+    0x555555, 0x5555FF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF,
+};
+
+constexpr TColorRGB color(uchar index) { return TColorRGB(palette[index & 0xF]); }
+constexpr TColorAttr attr(uchar biosAttr) { return {color(biosAttr), color(biosAttr >> 4)}; }
+
+} // namespace cga
 
 struct LexerSettings
 {

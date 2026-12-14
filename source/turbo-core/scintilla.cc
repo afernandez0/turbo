@@ -259,6 +259,9 @@ void setIndicatorColor(TScintilla &self, Indicator indicator, TColorAttr attr)
     call(self, SCI_INDICSETSTYLE, indicator, INDIC_FULLBOX);
     call(self, SCI_INDICSETFORE, indicator, convertColor(bg).AsInteger());
     call(self, SCI_INDICSETOUTLINEALPHA, indicator, convertColor(fg).AsInteger());
+    // HACK: the fill alpha is not used for anything else, so it carries the
+    // text style. See 'TScintillaSurface::AlphaRectangle'.
+    call(self, SCI_INDICSETALPHA, indicator, alphaStyleFlag | (attr.getStyle() & alphaStyleMask));
 }
 
 } // namespace turbo

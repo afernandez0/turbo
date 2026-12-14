@@ -64,8 +64,14 @@ void changeCaseOfSelection(TScintilla &, CaseConversion);
 enum Indicator
 {
     idtrReplaceHighlight = INDICATOR_CONTAINER,
+    // Indicators with higher numbers are drawn on top.
+    idtrDiagInfo,
+    idtrDiagWarning,
+    idtrDiagError,
 };
 
+// The foreground and background colors of 'attr' are applied to the indicated
+// text if they are not default. Its style (e.g. 'slUnderline') is added to it.
 void setIndicatorColor(TScintilla &, Indicator indicator, TColorAttr attr);
 
 class TScintillaParent

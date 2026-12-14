@@ -191,7 +191,100 @@ extern constexpr ColorScheme schemeDefault =
     /* sError            */ {'\xF'   , '\xC'                    },
     /* sBraceMatch       */ {'\xE'   , {}      , slBold         },
     /* sReplaceHighlight */ {'\x0'   , '\xA'                    },
+    /* sDiagError        */ {'\xC'   , {}      , slUnderline    },
+    /* sDiagWarning      */ {'\xE'   , {}      , slUnderline    },
+    /* sDiagInfo         */ {'\xB'   , {}      , slUnderline    },
 };
+
+#define rgb(c) TColorRGB(c)
+
+// Based on Visual Studio Code's 'Light+' theme. Requires a terminal with
+// 24-bit color support to be displayed accurately.
+extern constexpr ColorScheme schemeLightPlus =
+{
+    /* sNormal           */ {rgb(0x000000), rgb(0xFFFFFF)           },
+    /* sSelection        */ {{}           , rgb(0xADD6FF)           },
+    /* sWhitespace       */ {rgb(0xBFBFBF), {}                      },
+    /* sCtrlChar         */ {rgb(0xE51400), {}                      },
+    /* sLineNums         */ {rgb(0x237893), {}                      },
+    /* sKeyword1         */ {rgb(0x0000FF), {}                      },
+    /* sKeyword2         */ {rgb(0x267F99), {}                      },
+    /* sMisc             */ {rgb(0x001080), {}           , slBold   },
+    /* sPreprocessor     */ {rgb(0xAF00DB), {}                      },
+    /* sOperator         */ {rgb(0x000000), {}                      },
+    /* sComment          */ {rgb(0x008000), {}           , slItalic },
+    /* sStringLiteral    */ {rgb(0xA31515), {}                      },
+    /* sCharLiteral      */ {rgb(0xA31515), {}                      },
+    /* sNumberLiteral    */ {rgb(0x098658), {}                      },
+    /* sEscapeSequence   */ {rgb(0xEE0000), {}                      },
+    /* sError            */ {rgb(0xFFFFFF), rgb(0xE51400)           },
+    /* sBraceMatch       */ {{}           , rgb(0xC9E8C9), slBold   },
+    /* sReplaceHighlight */ {'\x0'        , rgb(0xF8C9A8)           },
+    /* sDiagError        */ {rgb(0xE51400), {}           , slUnderline},
+    /* sDiagWarning      */ {rgb(0xBF8803), {}           , slUnderline},
+    /* sDiagInfo         */ {rgb(0x1A85FF), {}           , slUnderline},
+};
+
+// Based on Helix's 'emacs' theme (a port of Emacs' default light theme).
+// Requires a terminal with 24-bit color support to be displayed accurately.
+extern constexpr ColorScheme schemeEmacs =
+{
+    /* sNormal           */ {rgb(0x000000), rgb(0xFFFFFF)           },
+    /* sSelection        */ {{}           , rgb(0xEEDC82)           },
+    /* sWhitespace       */ {rgb(0xBFBFBF), {}                      },
+    /* sCtrlChar         */ {rgb(0xFF0000), {}                      },
+    /* sLineNums         */ {rgb(0x999999), {}                      },
+    /* sKeyword1         */ {rgb(0xA020F0), {}                      },
+    /* sKeyword2         */ {rgb(0x228B22), {}                      },
+    /* sMisc             */ {rgb(0x483D8B), {}           , slBold   },
+    /* sPreprocessor     */ {rgb(0x483D8B), {}                      },
+    /* sOperator         */ {rgb(0xA020F0), {}                      },
+    /* sComment          */ {rgb(0xB22222), {}                      },
+    /* sStringLiteral    */ {rgb(0x8B2252), {}                      },
+    /* sCharLiteral      */ {rgb(0x8B2252), {}                      },
+    /* sNumberLiteral    */ {rgb(0x008B8B), {}                      },
+    /* sEscapeSequence   */ {rgb(0x8B2252), {}           , slBold   },
+    /* sError            */ {rgb(0xFFFFFF), rgb(0xFF0000)           },
+    /* sBraceMatch       */ {rgb(0x000000), rgb(0x40E0D0)           },
+    /* sReplaceHighlight */ {'\x0'        , rgb(0xB4EEB4)           },
+    /* sDiagError        */ {rgb(0xFF0000), {}           , slUnderline},
+    /* sDiagWarning      */ {rgb(0xFF8C00), {}           , slUnderline},
+    /* sDiagInfo         */ {rgb(0x228B22), {}           , slUnderline},
+};
+
+#undef rgb
+
+#define fg(i) cga::color(i)
+
+// Based on the editor of Borland's Turbo C++ 3.0 (yellow on blue, white
+// keywords, light cyan literals, light green preprocessor directives), in
+// the exact colors of the IBM PC's text mode.
+extern constexpr ColorScheme schemeTurboCpp =
+{
+    /* sNormal           */ cga::attr(0x1E),
+    /* sSelection        */ cga::attr(0x30),
+    /* sWhitespace       */ {fg(0x3)      , {}                      },
+    /* sCtrlChar         */ {fg(0xD)      , {}                      },
+    /* sLineNums         */ {fg(0x3)      , {}                      },
+    /* sKeyword1         */ {fg(0xF)      , {}                      },
+    /* sKeyword2         */ {fg(0xF)      , {}                      },
+    /* sMisc             */ {fg(0xF)      , {}           , slBold   },
+    /* sPreprocessor     */ {fg(0xA)      , {}                      },
+    /* sOperator         */ {fg(0xE)      , {}                      },
+    /* sComment          */ {fg(0x7)      , {}                      },
+    /* sStringLiteral    */ {fg(0xB)      , {}                      },
+    /* sCharLiteral      */ {fg(0xB)      , {}                      },
+    /* sNumberLiteral    */ {fg(0xB)      , {}                      },
+    /* sEscapeSequence   */ {fg(0xD)      , {}                      },
+    /* sError            */ cga::attr(0x4F),
+    /* sBraceMatch       */ cga::attr(0x2F),
+    /* sReplaceHighlight */ cga::attr(0x2F),
+    /* sDiagError        */ {fg(0xC)      , {}           , slUnderline},
+    /* sDiagWarning      */ {fg(0xD)      , {}           , slUnderline},
+    /* sDiagInfo         */ {fg(0xA)      , {}           , slUnderline},
+};
+
+#undef fg
 
 constexpr LexerSettings::StyleMapping stylesC[] =
 {
